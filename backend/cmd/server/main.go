@@ -143,6 +143,8 @@ func main() {
 		r.Get("/admin/commissions", redirectTo("/admin?view=commissions"))
 		r.Get("/admin/active", web.ActiveRentals)
 		r.Get("/admin/reservations", web.Reservations)
+		r.Get("/admin/reservations/new", web.ReservationNewGet)
+		r.Post("/admin/reservations/new", web.ReservationNewPost)
 		r.Get("/admin/reservations/{id}", web.ReservationDetailPage)
 		r.Post("/admin/reservations/{id}/status", web.ReservationStatus)
 		r.Post("/admin/reservations/{id}/checkout", web.ReservationCheckout)

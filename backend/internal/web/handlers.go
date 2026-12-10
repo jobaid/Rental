@@ -487,32 +487,7 @@ func (h *Handler) BookPost(w http.ResponseWriter, r *http.Request) {
 	}
 	totalWithInsurance := pricing.TotalCents + insuranceTotal
 
-	// Security deposit: prefer the vehicle's own deposit_cents, fall back to
-	// the company's default (settings.rental.depositDefaultCents), else $200.
-	deposit := 20000
-	_ = tx.QueryRow(ctx, `SELECT deposit_cents FROM vehicles WHERE id=$1`, vid).Scan(&deposit)
-	if deposit <= 0 {
-		var raw []byte
-		if err := tx.QueryRow(ctx,
-			`SELECT value FROM settings WHERE company_id=$1 AND key='rental'`, cid).Scan(&raw); err == nil {
-			m := map[string]any{}
-			if jsonUnmarshal(raw, &m) == nil {
-				switch v := m["depositDefaultCents"].(type) {
-				case float64:
-					if int(v) > 0 {
-						deposit = int(v)
-					}
-				case int:
-					if v > 0 {
-						deposit = v
-					}
-				}
-			}
-		}
-	}
-	if deposit <= 0 {
-		deposit = 20000
-	}
+	deposit := defaultDeposit(ctx, tx, cid, vid)
 
 	var bookingNumber, resID string
 	err = tx.QueryRow(ctx, `

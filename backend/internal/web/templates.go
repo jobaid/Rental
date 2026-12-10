@@ -203,6 +203,7 @@ func Load() (*Templates, error) {
 		{"admin/commissions.html",      "templates/admin/commissions.html",      "templates/layouts/admin.html"},
 		{"admin/reservations.html",     "templates/admin/reservations.html",     "templates/layouts/admin.html"},
 		{"admin/reservation_detail.html","templates/admin/reservation_detail.html","templates/layouts/admin.html"},
+		{"admin/reservation_new.html",  "templates/admin/reservation_new.html",  "templates/layouts/admin.html"},
 		{"admin/vehicles.html",         "templates/admin/vehicles.html",         "templates/layouts/admin.html"},
 		{"admin/vehicle_new.html",      "templates/admin/vehicle_new.html",      "templates/layouts/admin.html"},
 		{"admin/vehicle_detail.html",   "templates/admin/vehicle_detail.html",   "templates/layouts/admin.html"},
