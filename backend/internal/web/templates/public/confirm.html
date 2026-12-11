@@ -1,12 +1,13 @@
 {{define "content"}}
-<section class="container narrow">
-  <div class="card" style="text-align:center;">
+<section class="center-stage">
+  <div class="center-card glass">
+    <div class="done-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></div>
     <h2>You're booked! &#127881;</h2>
-    <p>Booking number: <strong>{{ .BookingNumber }}</strong></p>
-    <p>Total: <strong>${{ dollars .TotalCents }}</strong></p>
+    <p>Booking number:<br><span class="bn">{{ .BookingNumber }}</span></p>
+    <p>Total: <strong style="color:#fff;">${{ dollars .TotalCents }}</strong></p>
     <p class="muted">We'll email you a photo-upload link closer to pickup day so you can submit before/after shots of the vehicle.</p>
-    <div class="flex" style="justify-content:center; margin-top: 16px;">
-      <a href="/portal" class="btn">Open my booking</a>
+    <div class="center-actions">
+      <a href="/portal" class="btn">Open my booking <span class="arr" aria-hidden="true">→</span></a>
       <a href="/" class="btn secondary">Done</a>
     </div>
   </div>

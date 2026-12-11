@@ -1,14 +1,15 @@
 {{define "content"}}
 <section class="page-hero">
+  <span class="eyebrow">Legal</span>
   <h1>Terms &amp; conditions</h1>
   <p>The rules of the road — in plain language where we can.</p>
 </section>
 
-<section class="prose" style="padding: 40px 24px;">
-  <p class="muted"><strong>Last updated:</strong> January 2026. This is a sample. Replace with your lawyer-reviewed terms before going live.</p>
+<section class="prose reveal">
+  <p class="muted prose-note"><strong>Last updated:</strong> January 2026. This is a sample. Replace with your lawyer-reviewed terms before going live.</p>
 
   <h2>1. Who this agreement is between</h2>
-  <p>These terms apply between you (the renter) and mosrental (we / us). By booking a vehicle with us you agree to be bound by them.</p>
+  <p>These terms apply between you (the renter) and {{ if and .Brand .Brand.Name }}{{ .Brand.Name }}{{ else }}mosrental{{ end }} (we / us). By booking a vehicle with us you agree to be bound by them.</p>
 
   <h2>2. Who can rent</h2>
   <ul>

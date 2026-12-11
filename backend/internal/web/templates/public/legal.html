@@ -1,11 +1,12 @@
 {{define "content"}}
 <section class="page-hero">
+  <span class="eyebrow">Legal</span>
   <h1>Legal &amp; privacy</h1>
   <p>How we handle your data, your rights, and the fine print.</p>
 </section>
 
-<section class="prose" style="padding: 40px 24px;">
-  <p class="muted"><strong>Last updated:</strong> January 2026. This is a sample. Replace with your reviewed privacy policy before going live.</p>
+<section class="prose reveal">
+  <p class="muted prose-note"><strong>Last updated:</strong> January 2026. This is a sample. Replace with your reviewed privacy policy before going live.</p>
 
   <h2>Privacy policy</h2>
   <p>We take your privacy seriously. This page explains what we collect, why we collect it, and what rights you have.</p>
@@ -54,7 +55,7 @@
   <h2>Legal notices</h2>
   <h3>Business information</h3>
   <ul>
-    <li>Legal name: mosrental</li>
+    <li>Legal name: {{ if and .Brand .Brand.Name }}{{ .Brand.Name }}{{ else }}mosrental{{ end }}</li>
     <li>Registered address: 42 Rental Lane, Suite 100</li>
     <li>Business registration: #000-000-000</li>
     <li>Tax ID: as applicable in your jurisdiction</li>

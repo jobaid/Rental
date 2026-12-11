@@ -13,13 +13,37 @@
   {{ end }}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  {{ if .Public }}
+  <meta name="description" content="{{ if .Description }}{{ .Description }}{{ else }}Find your perfect ride with {{ if and .Brand .Brand.Name }}{{ .Brand.Name }}{{ else }}us{{ end }}. Live availability, transparent pricing and online booking in minutes.{{ end }}">
+  <meta name="theme-color" content="#08090C">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{ if .Title }}{{ .Title }}{{ if and .Brand .Brand.Name }} · {{ .Brand.Name }}{{ end }}{{ else if and .Brand .Brand.Name }}{{ .Brand.Name }}{{ end }}">
+  {{ if and .Brand .Brand.Name }}<meta property="og:site_name" content="{{ .Brand.Name }}">{{ end }}
+  <script>document.documentElement.classList.add('js');</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+  {{ else }}
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/css/app.css?v=7">
+  {{ end }}
+  <link rel="stylesheet" href="/static/css/app.css?v=8">
+  {{ if .Public }}
+  <link rel="stylesheet" href="/static/css/public.css?v=4">
+  <script src="/static/js/public.js?v=1" defer></script>
+  {{ end }}
 </head>
 <body{{ if .Public }} class="public"{{ end }}>
+{{ if .Public }}
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="nav-progress" aria-hidden="true"></div>
+{{ template "header" . }}
+<main id="main" class="pub-main">
+{{ template "content" . }}
+</main>
+{{ template "footer" . }}
+{{ else }}
 {{ template "header" . }}
 {{ template "content" . }}
 {{ template "footer" . }}
+{{ end }}
 </body>
 </html>
 {{end}}

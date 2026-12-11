@@ -1,31 +1,36 @@
 {{define "content"}}
-<section class="container">
-  <div class="flex-between" style="margin-bottom: 16px;">
-    <h2 style="margin: 0;">My bookings</h2>
+<section class="portal-wrap">
+  <div class="portal-head reveal in">
+    <div>
+      <span class="eyebrow">My booking</span>
+      <h1>My bookings</h1>
+    </div>
     <form action="/portal/logout" method="post"><button class="secondary small">Sign out</button></form>
   </div>
-  <div class="card" style="padding:0;">
-    <table>
-      <thead><tr><th>Booking</th><th>Vehicle</th><th>Pickup</th><th>Return</th><th>Total</th><th>Status</th><th></th></tr></thead>
-      <tbody>
-        {{ range .Bookings }}
-        <tr>
-          <td><strong>{{ .BookingNumber }}</strong></td>
-          <td>{{ .Vehicle }}</td>
-          <td class="muted">{{ fmtTime .PickupAt }}</td>
-          <td class="muted">{{ fmtTime .ReturnAt }}</td>
-          <td>${{ dollars .TotalCents }}</td>
-          <td>
-            <span class="badge {{ statusClass .Status }}">{{ .Status }}</span>
-            {{ if .ReadyForPickupAt }}<span style="display:inline-block; margin-left:4px; padding:2px 8px; border-radius:999px; background:#dcfce7; color:#166534; font-size:10.5px; font-weight:700; letter-spacing:.5px; text-transform:uppercase;">🚗 Ready</span>{{ end }}
-          </td>
-          <td><a href="/portal/reservations/{{ .ID }}" class="btn secondary small">View final invoice</a></td>
-        </tr>
-        {{ else }}
-        <tr><td colspan="7" class="muted" style="text-align:center; padding: 40px;">No bookings yet.</td></tr>
-        {{ end }}
-      </tbody>
-    </table>
+  <div class="card reveal in" style="padding:0; overflow:hidden;">
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Booking</th><th>Vehicle</th><th>Pickup</th><th>Return</th><th>Total</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          {{ range .Bookings }}
+          <tr>
+            <td><strong style="color:#fff; font-family: var(--p-display);">{{ .BookingNumber }}</strong></td>
+            <td>{{ .Vehicle }}</td>
+            <td class="muted">{{ fmtTime .PickupAt }}</td>
+            <td class="muted">{{ fmtTime .ReturnAt }}</td>
+            <td>${{ dollars .TotalCents }}</td>
+            <td style="white-space:nowrap;">
+              <span class="badge {{ statusClass .Status }}">{{ .Status }}</span>
+              {{ if .ReadyForPickupAt }}<span class="ready-chip">Ready</span>{{ end }}
+            </td>
+            <td><a href="/portal/reservations/{{ .ID }}" class="btn secondary small">View final invoice</a></td>
+          </tr>
+          {{ else }}
+          <tr><td colspan="7" class="muted" style="text-align:center; padding: 48px;">No bookings yet. <a href="/search" style="color:var(--p-accent-text);">Find a car →</a></td></tr>
+          {{ end }}
+        </tbody>
+      </table>
+    </div>
   </div>
 </section>
 {{end}}

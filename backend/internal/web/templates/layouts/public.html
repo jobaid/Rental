@@ -1,13 +1,13 @@
 {{define "header"}}
 <header class="site-header">
-  <a href="/" class="logo" style="display:flex; align-items:center; gap:10px;">
-    {{ if and .Brand .Brand.LogoURL }}<img src="{{ .Brand.LogoURL }}" alt="{{ .Brand.Name }}" style="height:32px; width:auto; object-fit:contain;">{{ end }}
+  <a href="/" class="logo" aria-label="{{ if .Brand }}{{ .Brand.Name }}{{ else }}mosrental{{ end }} home">
+    {{ if and .Brand .Brand.LogoURL }}<img src="{{ .Brand.LogoURL }}" alt="" width="120" height="34">{{ else }}<span class="logo-dot" aria-hidden="true"></span>{{ end }}
     <span>{{ if .Brand }}{{ .Brand.Name }}{{ else }}mosrental{{ end }}</span>
   </a>
-  <button class="nav-toggle" aria-label="Toggle navigation" aria-expanded="false" onclick="var n=document.getElementById('site-nav');n.classList.toggle('open');this.setAttribute('aria-expanded',n.classList.contains('open'));">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  <button class="nav-toggle" aria-label="Toggle navigation" aria-controls="site-nav" aria-expanded="false" onclick="var n=document.getElementById('site-nav');n.classList.toggle('open');this.setAttribute('aria-expanded',n.classList.contains('open'));">
+    <span class="nt-bars" aria-hidden="true"><i></i><i></i><i></i></span>
   </button>
-  <nav class="site-nav" id="site-nav">
+  <nav class="site-nav" id="site-nav" aria-label="Main">
     <a href="/">Home</a>
     <a href="/search">Browse cars</a>
     <a href="/about">About</a>
@@ -25,45 +25,42 @@
 {{end}}
 
 {{define "footer"}}
-<footer class="site-footer" style="padding: 48px 24px 32px; text-align: left;">
-  <div style="max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px;">
-    <div>
-      <div style="display:flex; align-items:center; gap:10px;">
-        {{ if and .Brand .Brand.LogoURL }}<img src="{{ .Brand.LogoURL }}" alt="" style="height:28px; width:auto;">{{ end }}
-        <div style="font-weight: 800; font-size: 20px; letter-spacing: -0.03em; color: var(--text);">{{ if .Brand }}{{ .Brand.Name }}{{ else }}mosrental{{ end }}</div>
-      </div>
-      {{ if and .Brand .Brand.Address }}<p style="margin:8px 0 0; color:var(--muted); font-size:12.5px;">{{ .Brand.Address }}</p>{{ end }}
-      {{ if and .Brand .Brand.Phone }}<p style="margin:4px 0 0; color:var(--muted); font-size:12.5px;">📞 {{ .Brand.Phone }}</p>{{ end }}
-      {{ if and .Brand .Brand.Email }}<p style="margin:4px 0 0; color:var(--muted); font-size:12.5px;">✉ {{ .Brand.Email }}</p>{{ end }}
-      {{ if and .Brand .Brand.Hours }}<p style="margin:4px 0 0; color:var(--muted); font-size:12.5px;">🕒 {{ .Brand.Hours }}</p>{{ end }}
-      <p style="margin: 10px 0 0; color: var(--muted); font-size: 13px; max-width: 300px;">
-        Modern car rental. Pick a date, pick a car, drive. We handle the paperwork.
-      </p>
+<footer class="site-footer">
+  <span class="ft-glow" aria-hidden="true"></span>
+  <div class="ft-inner">
+    <div class="ft-brand">
+      <a href="/" class="ft-logo">
+        {{ if and .Brand .Brand.LogoURL }}<img src="{{ .Brand.LogoURL }}" alt="" loading="lazy">{{ end }}
+        <span>{{ if .Brand }}{{ .Brand.Name }}{{ else }}mosrental{{ end }}</span>
+      </a>
+      <p class="ft-tag">Modern car rental. Pick a date, pick a car, drive. We handle the paperwork.</p>
+      {{ if .Brand }}
+      <ul class="ft-contact">
+        {{ if .Brand.Phone }}<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.92V21a1 1 0 0 1-1 1C10 22 2 14 2 3a1 1 0 0 1 1-1h4.09a1 1 0 0 1 1 .75l1.5 4a1 1 0 0 1-.3 1l-2.3 2.3a16 16 0 0 0 6 6l2.3-2.3a1 1 0 0 1 1-.3l4 1.5a1 1 0 0 1 .75 1z"/></svg><a href="tel:{{ .Brand.Phone }}">{{ .Brand.Phone }}</a></li>{{ end }}
+        {{ if .Brand.Email }}<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 7l10 7 10-7"/></svg><a href="mailto:{{ .Brand.Email }}">{{ .Brand.Email }}</a></li>{{ end }}
+        {{ if .Brand.Address }}<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span>{{ .Brand.Address }}</span></li>{{ end }}
+        {{ if .Brand.Hours }}<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span>{{ .Brand.Hours }}</span></li>{{ end }}
+      </ul>
+      {{ end }}
     </div>
-    <div>
-      <h4 style="font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 10px;">Explore</h4>
-      <div style="display: grid; gap: 6px; font-size: 13px;">
-        <a href="/search">Browse cars</a>
-        <a href="/portal">My booking</a>
-        <a href="/about">About</a>
-      </div>
-    </div>
-    <div>
-      <h4 style="font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 10px;">Support</h4>
-      <div style="display: grid; gap: 6px; font-size: 13px;">
-        <a href="/faq">FAQ</a>
-        <a href="/contact">Contact us</a>
-      </div>
-    </div>
-    <div>
-      <h4 style="font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 10px;">Legal</h4>
-      <div style="display: grid; gap: 6px; font-size: 13px;">
-        <a href="/terms">Terms &amp; conditions</a>
-        <a href="/legal">Legal / Privacy</a>
-      </div>
-    </div>
+    <nav class="ft-col" aria-label="Explore">
+      <h4>Explore</h4>
+      <a href="/search">Browse cars</a>
+      <a href="/portal">My booking</a>
+      <a href="/about">About</a>
+    </nav>
+    <nav class="ft-col" aria-label="Support">
+      <h4>Support</h4>
+      <a href="/faq">FAQ</a>
+      <a href="/contact">Contact us</a>
+    </nav>
+    <nav class="ft-col" aria-label="Legal">
+      <h4>Legal</h4>
+      <a href="/terms">Terms &amp; conditions</a>
+      <a href="/legal">Legal / Privacy</a>
+    </nav>
   </div>
-  <div style="max-width: 1100px; margin: 32px auto 0; padding-top: 24px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); flex-wrap: wrap; gap: 10px;">
+  <div class="ft-bottom">
     <div>
       {{ if and .Brand .Brand.FooterHTML }}
         {{ brandFooter .Brand }}
@@ -74,15 +71,4 @@
     <div>Made with ♥ for happy renters.</div>
   </div>
 </footer>
-<script>
-  // Reveal-on-scroll
-  (function(){
-    var els = document.querySelectorAll('.reveal');
-    if (!('IntersectionObserver' in window)) { els.forEach(function(e){ e.classList.add('in'); }); return; }
-    var io = new IntersectionObserver(function(entries){
-      entries.forEach(function(en){ if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
-    }, { threshold: 0.1 });
-    els.forEach(function(e){ io.observe(e); });
-  })();
-</script>
 {{end}}

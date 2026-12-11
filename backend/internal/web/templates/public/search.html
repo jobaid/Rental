@@ -1,56 +1,132 @@
 {{define "content"}}
-<section class="container">
-  <form action="/search" method="get" class="search-widget" style="margin-top: 16px; margin-bottom: 28px;">
-    <div><label>Pickup</label><input type="datetime-local" name="from" value="{{ .From }}" required></div>
-    <div><label>Return</label><input type="datetime-local" name="to" value="{{ .To }}" required></div>
-    <div><label>Branch</label><select name="branch"><option value="">Any</option></select></div>
-    <button type="submit">Search</button>
-  </form>
+<section class="page-hero compact">
+  <span class="eyebrow">The showroom</span>
+  <h1>{{ if .Results }}Find your ride.{{ else }}Browse cars.{{ end }}</h1>
+  <p>Set your pickup and return times to see every car that's free for your dates.</p>
 
+  <form action="/search" method="get" class="bk-panel glass" aria-label="Search available cars">
+    <div class="bk-field">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      <label for="sr-branch">Pickup location</label>
+      <select id="sr-branch" name="branch"><option value="">Any branch</option></select>
+    </div>
+    <div class="bk-field">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      <label for="sr-from">Pickup date &amp; time</label>
+      <input id="sr-from" type="datetime-local" name="from" value="{{ .From }}" required>
+    </div>
+    <div class="bk-field">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/></svg>
+      <label for="sr-to">Return date &amp; time</label>
+      <input id="sr-to" type="datetime-local" name="to" value="{{ .To }}" required>
+    </div>
+    <button type="submit" class="bk-submit">Search cars <span class="arr" aria-hidden="true">→</span></button>
+  </form>
+</section>
+
+<section class="showroom">
   {{ if .Err }}<div class="err">{{ .Err }}</div>{{ end }}
 
   {{ if .Results }}
-    <div class="flex-between" style="margin-bottom: 16px;">
-      <h2 style="margin:0;">Available cars</h2>
-      <span class="muted">{{ len .Results }} available</span>
+    <div class="sr-bar reveal">
+      <h2>Available cars <span class="count" id="sr-count">{{ len .Results }} available</span></h2>
+      <div class="sr-tools">
+        <div class="sr-chips" id="sr-chips" role="group" aria-label="Filter by transmission"></div>
+        <label class="sr-sort-wrap" for="sr-sort" style="margin:0;"><span class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);">Sort</span>
+          <select id="sr-sort" class="sr-sort">
+            <option value="asc">Price: low to high</option>
+            <option value="desc">Price: high to low</option>
+          </select>
+        </label>
+      </div>
     </div>
-    <div class="vehicle-grid">
+
+    <div class="car-grid" id="car-grid" data-stagger>
       {{ range .Results }}
-      <article class="vehicle-card">
-        <a href="/vehicles/{{ .ID }}?from={{ $.From }}&to={{ $.To }}" style="text-decoration:none; color:inherit;">
-        <div class="img" {{ if .PrimaryPhoto }}style="background-image:url('{{ .PrimaryPhoto }}')"{{ end }}>
-          {{ if not .PrimaryPhoto }}&#128663;{{ end }}
-        </div>
-        </a>
-        <div class="body">
-          <h3><a href="/vehicles/{{ .ID }}?from={{ $.From }}&to={{ $.To }}" style="color:inherit; text-decoration:none;">{{ .Year }} {{ .Make }} {{ .Model }}</a></h3>
-          <p class="muted" style="margin:0 0 12px; font-size: 13px;">
-            {{ if .Seats }}{{ .Seats }} seats{{ end }}
-            {{ if .Transmission }} &middot; {{ .Transmission }}{{ end }}
-            {{ if .FuelType }} &middot; {{ .FuelType }}{{ end }}
-          </p>
-          <div class="flex-between">
-            <div class="price">${{ dollars .DailyRateCents }}<small>/day</small></div>
-            {{ if gt .DepositCents 0 }}<span class="badge">Deposit ${{ dollars .DepositCents }}</span>{{ end }}
+      <div class="reveal" data-price="{{ .DailyRateCents }}" data-trans="{{ if deref .Transmission }}{{ prettyFeature (deref .Transmission) }}{{ end }}">
+        <article class="car-card" data-tilt="5">
+          <a class="car-media" href="/vehicles/{{ .ID }}?from={{ $.From }}&to={{ $.To }}" aria-label="View {{ .Year }} {{ .Make }} {{ .Model }}">
+            {{ if .PrimaryPhoto }}
+            <img src="{{ .PrimaryPhoto }}" alt="{{ .Year }} {{ .Make }} {{ .Model }}" loading="lazy" decoding="async" style="view-transition-name: car-{{ .ID }};">
+            {{ else }}
+            <svg class="ph" viewBox="0 0 120 44" aria-hidden="true" style="view-transition-name: car-{{ .ID }};"><path fill="currentColor" d="M6 32c0-6 4-10 12-11l16-2c8-8 18-11 30-11h14c10 0 18 5 24 12l8 2c5 1 7 5 6 10v2H6z"/><circle cx="30" cy="34" r="8" fill="#0b0c0f"/><circle cx="92" cy="34" r="8" fill="#0b0c0f"/></svg>
+            {{ end }}
+            <span class="car-avail">Available for your dates</span>
+          </a>
+          <div class="car-body">
+            <span class="car-kicker">{{ if .Year }}{{ .Year }}{{ end }}{{ if .CompanyName }} · {{ .CompanyName }}{{ end }}</span>
+            <h3><a href="/vehicles/{{ .ID }}?from={{ $.From }}&to={{ $.To }}">{{ .Make }} {{ .Model }}</a></h3>
+            <ul class="car-specs">
+              {{ if .Seats }}<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c.8-3.5 3.6-5.5 7-5.5s6.2 2 7 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .7 3.4 2.5 4 5.2"/></svg>{{ .Seats }} seats</li>{{ end }}
+              {{ if deref .Transmission }}<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="5" cy="5" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="12" cy="19" r="2"/><path d="M5 7v10M12 7v10M19 7v5H5"/></svg>{{ prettyFeature (deref .Transmission) }}</li>{{ end }}
+              {{ if deref .FuelType }}<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16M3 21h13M15 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3M7 8h5"/></svg>{{ prettyFeature (deref .FuelType) }}</li>{{ end }}
+            </ul>
+            <div class="car-foot">
+              <div class="car-price"><span class="cur">$</span><span class="amt" data-count="{{ dollars .DailyRateCents }}">{{ dollars .DailyRateCents }}</span><small>/day</small></div>
+              {{ if gt .DepositCents 0 }}<div class="car-dep">Deposit<br><strong style="color:#fff;">${{ dollars .DepositCents }}</strong></div>{{ end }}
+            </div>
+            <div class="car-actions">
+              <a href="/vehicles/{{ .ID }}?from={{ $.From }}&to={{ $.To }}" class="btn secondary">View details</a>
+              <a href="/book?v={{ .ID }}&from={{ $.From }}&to={{ $.To }}" class="btn">Book now</a>
+            </div>
           </div>
-          <div style="display:flex; gap:8px; margin-top: 14px;">
-            <a href="/vehicles/{{ .ID }}?from={{ $.From }}&to={{ $.To }}" class="btn secondary" style="flex:1; text-align:center;">View details</a>
-            <a href="/book?v={{ .ID }}&from={{ $.From }}&to={{ $.To }}" class="btn" style="flex:1; text-align:center;">Book now</a>
-          </div>
-        </div>
-      </article>
+        </article>
+      </div>
       {{ end }}
     </div>
   {{ else if .Searched }}
-    <div class="card" style="text-align:center; padding: 60px;">
+    <div class="empty-state glass reveal">
+      <svg viewBox="0 0 120 44" aria-hidden="true"><path fill="currentColor" d="M6 32c0-6 4-10 12-11l16-2c8-8 18-11 30-11h14c10 0 18 5 24 12l8 2c5 1 7 5 6 10v2H6z"/><circle cx="30" cy="34" r="8" fill="#0b0c0f"/><circle cx="92" cy="34" r="8" fill="#0b0c0f"/></svg>
       <h3>No matches for those dates.</h3>
-      <p class="muted">Try different dates.</p>
+      <p>Try different dates.</p>
     </div>
   {{ else }}
-    <div class="card" style="text-align:center; padding: 60px;">
+    <div class="empty-state glass reveal">
+      <svg viewBox="0 0 120 44" aria-hidden="true"><path fill="currentColor" d="M6 32c0-6 4-10 12-11l16-2c8-8 18-11 30-11h14c10 0 18 5 24 12l8 2c5 1 7 5 6 10v2H6z"/><circle cx="30" cy="34" r="8" fill="#0b0c0f"/><circle cx="92" cy="34" r="8" fill="#0b0c0f"/></svg>
       <h3>Ready when you are.</h3>
-      <p class="muted">Set your pickup and return dates above to see what's available.</p>
+      <p>Set your pickup and return dates above to see what's available.</p>
     </div>
   {{ end }}
 </section>
+
+{{ if .Results }}
+<script>
+(function () {
+  var grid = document.getElementById('car-grid');
+  var items = Array.prototype.slice.call(grid.children);
+  var chipsWrap = document.getElementById('sr-chips');
+  var sortSel = document.getElementById('sr-sort');
+  var count = document.getElementById('sr-count');
+  var active = '';
+  var kinds = [];
+  items.forEach(function (it) { var t = it.getAttribute('data-trans'); if (t && kinds.indexOf(t) < 0) kinds.push(t); });
+  function apply() {
+    var dir = sortSel.value === 'desc' ? -1 : 1;
+    items.sort(function (a, b) { return (a.getAttribute('data-price') - b.getAttribute('data-price')) * dir; });
+    var shown = 0;
+    items.forEach(function (it) {
+      var ok = !active || it.getAttribute('data-trans') === active;
+      it.hidden = !ok;
+      if (ok) shown++;
+      grid.appendChild(it);
+    });
+    count.textContent = shown + ' available';
+  }
+  if (kinds.length > 1) {
+    ['All'].concat(kinds).forEach(function (k, i) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'sr-chip'; b.textContent = k;
+      b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
+      b.addEventListener('click', function () {
+        active = i === 0 ? '' : k;
+        chipsWrap.querySelectorAll('.sr-chip').forEach(function (c) { c.setAttribute('aria-pressed', c === b ? 'true' : 'false'); });
+        apply();
+      });
+      chipsWrap.appendChild(b);
+    });
+  }
+  sortSel.addEventListener('change', apply);
+})();
+</script>
+{{ end }}
 {{end}}
