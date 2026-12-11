@@ -906,8 +906,74 @@ body.public .ci-row a:hover { color: var(--p-accent-text); }
 .about-split { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(30px, 6vw, 80px); align-items: center; }
 .about-split h2 { font-size: clamp(28px, 3.6vw, 44px); line-height: 1.08; margin: 14px 0 18px; }
 .about-split p { font-size: 16.5px; line-height: 1.75; }
-.about-art { border-radius: 28px; padding: 40px 30px; overflow: hidden; }
-.about-art svg { animation: pFloat 5s ease-in-out infinite; }
+/* About: real car in a mini studio. Lights bar switches on, the car emerges
+   from the dark, headlights flash, then a slow drift + paint sheen loop. */
+.about-art {
+  position: relative; border-radius: 28px; padding: 0; overflow: hidden; isolation: isolate;
+  background: radial-gradient(120% 90% at 50% 12%, #17181d 0%, var(--p-bg) 72%);
+  transition: transform .5s var(--p-ease), box-shadow .5s var(--p-ease);
+}
+.about-art::after {
+  content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; mix-blend-mode: overlay;
+  background: radial-gradient(40% 50% at var(--mx, 50%) var(--my, 40%), rgba(255, 255, 255, 0.22), transparent 70%);
+  opacity: 0; transition: opacity .4s;
+}
+.about-art:hover::after { opacity: 1; }
+.ac-photo {
+  position: relative; isolation: isolate; mix-blend-mode: lighten;
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%),
+    linear-gradient(to bottom, transparent 2%, #000 12%, #000 74%, transparent 97%);
+  -webkit-mask-composite: source-in;
+          mask-image:
+    linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%),
+    linear-gradient(to bottom, transparent 2%, #000 12%, #000 74%, transparent 97%);
+          mask-composite: intersect;
+  animation: pAboutIn 2.2s .45s var(--p-ease) both, pAboutDrift 16s 2.7s ease-in-out infinite alternate;
+}
+.ac-photo img { display: block; width: 100%; height: auto; }
+.ac-sheen {
+  position: absolute; inset: 0; pointer-events: none; mix-blend-mode: overlay;
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.55) 50%, transparent 62%) no-repeat;
+  background-size: 260% 100%; background-position: 160% 0;
+  animation: pSheen 8s 3s ease-in-out infinite;
+}
+.ac-light {
+  position: absolute; width: 14%; aspect-ratio: 3 / 1; translate: -50% -50%; pointer-events: none;
+  mix-blend-mode: screen; opacity: 0;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.95), rgba(255, 214, 214, 0.4) 40%, transparent 72%);
+  animation: pGlint 1.2s 1.9s var(--p-ease) both;
+}
+.ac-light::after {
+  content: ""; position: absolute; left: -80%; right: -80%; top: 50%; height: 2px; translate: 0 -50%;
+  background: linear-gradient(90deg, transparent, rgba(255, 228, 228, 0.7), transparent);
+}
+.ac-light.l1 { left: 15.4%; top: 42.8%; width: 8%; animation-delay: 2.05s; }
+.ac-light.l2 { left: 53.4%; top: 42.8%; }
+.ac-floor {
+  position: absolute; z-index: 2; left: 10%; right: 10%; top: 64%; height: 16%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(229, 33, 46, 0.34), transparent);
+  filter: blur(12px); mix-blend-mode: screen; opacity: 0;
+  animation: pFadeIn 1s 1.6s ease both, pGlow 6s 2.6s ease-in-out infinite;
+}
+.ac-bar {
+  position: absolute; z-index: 2; left: 50%; top: 7%; height: 2px; width: 56%; translate: -50% 0;
+  border-radius: 2px; pointer-events: none; scale: 0 1;
+  background: linear-gradient(90deg, transparent, #fff 20%, #fff 80%, transparent);
+  box-shadow: 0 0 18px 3px rgba(255, 255, 255, 0.35), 0 10px 60px 14px rgba(229, 33, 46, 0.22);
+  animation: pBarOn .9s .1s var(--p-ease) both;
+}
+/* Hold the sequence until the card scrolls into view (JS adds .in). */
+html.js .about-reveal:not(.in) :is(.ac-photo, .ac-sheen, .ac-light, .ac-floor, .ac-bar) { animation-play-state: paused; }
+@keyframes pAboutIn {
+  0% { opacity: 0; transform: scale(1.08); filter: brightness(.05) blur(4px); }
+  28% { opacity: 1; filter: brightness(.45) blur(1px); }
+  34% { filter: brightness(.18) blur(1px); }
+  42% { filter: brightness(.7) blur(0); }
+  100% { opacity: 1; transform: none; filter: none; }
+}
+@keyframes pAboutDrift { from { scale: 1; translate: 0 0; } to { scale: 1.045; translate: -1.5% -.5%; } }
+@keyframes pBarOn { 0% { scale: 0 1; opacity: 0; } 60% { opacity: 1; } 100% { scale: 1 1; opacity: 1; } }
 
 /* ---------- Center pages: confirm / payment / portal login ---------- */
 .center-stage { min-height: calc(100vh - var(--hdr-h) - 120px); display: grid; place-items: center; padding: 60px 18px; }
