@@ -218,6 +218,7 @@ func Load() (*Templates, error) {
 		{"admin/maintenance.html",      "templates/admin/maintenance.html",      "templates/layouts/admin.html"},
 		{"admin/reports.html",          "templates/admin/reports.html",          "templates/layouts/admin.html"},
 		{"admin/settings.html",         "templates/admin/settings.html",         "templates/layouts/admin.html"},
+		{"admin/backup.html",           "templates/admin/backup.html",           "templates/layouts/admin.html"},
 		{"admin/invoice_edit.html",     "templates/admin/invoice_edit.html",     "templates/layouts/admin.html"},
 		{"admin/tolls_dashboard.html",  "templates/admin/tolls_dashboard.html",  "templates/layouts/admin.html"},
 		{"admin/tolls_transactions.html","templates/admin/tolls_transactions.html","templates/layouts/admin.html"},

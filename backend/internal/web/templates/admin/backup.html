@@ -1,0 +1,34 @@
+{{define "content"}}
+<div class="flex-between" style="margin-bottom:16px;">
+  <h2 style="margin:0;">Backup &amp; restore</h2>
+  <a href="/admin/settings" class="btn ghost">← Settings</a>
+</div>
+{{ if .Flash }}<div class="ok">{{ .Flash }}</div>{{ end }}
+{{ if .Err }}<div class="err">{{ .Err }}</div>{{ end }}
+
+<div class="card" style="max-width: 760px; margin-bottom: 20px;">
+  <h3 style="margin-top:0;">Download a backup</h3>
+  <p class="muted" style="font-size:13px;">
+    One <strong>.zip</strong> file with everything: customers, vehicles, reservations, invoices, payments,
+    settings, staff accounts, and all uploaded photos and documents. Save it somewhere safe on your computer.
+  </p>
+  <p class="muted" style="font-size:13px;">
+    Tip: to pick the folder it saves into, turn on <em>“Ask where to save each file”</em> in your browser's download settings.
+  </p>
+  <a href="/admin/settings/backup/download" class="btn">⬇ Download backup</a>
+</div>
+
+<form method="post" action="/admin/settings/backup/restore" enctype="multipart/form-data" class="card" style="max-width: 760px;"
+      onsubmit="return confirm('This replaces ALL current data with the backup. Continue?');">
+  <h3 style="margin-top:0;">Restore from a backup</h3>
+  <div class="err" style="margin-bottom:14px;">
+    Restoring <strong>replaces all current data</strong> with the data in the backup. Anything added after that
+    backup was made will be lost. Download a fresh backup first if you are not sure.
+  </div>
+  <label>Backup file (.zip)</label>
+  <input type="file" name="backup" accept=".zip,application/zip" required>
+  <label style="margin-top:12px;">Type <strong>RESTORE</strong> to confirm</label>
+  <input type="text" name="confirm" autocomplete="off" required pattern="RESTORE" placeholder="RESTORE">
+  <button type="submit" class="danger" style="margin-top:14px;">Restore backup</button>
+</form>
+{{end}}

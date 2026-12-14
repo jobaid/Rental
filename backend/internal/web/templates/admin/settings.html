@@ -170,6 +170,16 @@
   <a href="/admin/settings/stripe" class="btn">💳 Configure Stripe</a>
 </div>
 
+{{ if or (eq .Session.Role "company_owner") (eq .Session.Role "platform_owner") }}
+<div class="card" style="max-width: 760px; margin-top: 20px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
+  <div>
+    <h3 style="margin:0;">Backup &amp; restore</h3>
+    <p class="muted" style="font-size:13px; margin:4px 0 0;">Download all data and uploaded files as one .zip, or restore from a backup.</p>
+  </div>
+  <a href="/admin/settings/backup" class="btn">🗄 Backup &amp; restore</a>
+</div>
+{{ end }}
+
 <a id="tax"></a>
 <form method="post" action="/admin/settings/tax" class="card" style="max-width: 760px; margin-top: 20px;">
   <div class="flex-between" style="margin-bottom: 6px;">

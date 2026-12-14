@@ -225,6 +225,9 @@ func main() {
 		r.Get("/admin/settings/stripe", web.StripeSettings)
 		r.Post("/admin/settings/stripe", web.StripeSettingsSave)
 		r.Post("/admin/settings/stripe/test", web.StripeTest)
+		r.Get("/admin/settings/backup", web.BackupPage)
+		r.Get("/admin/settings/backup/download", web.BackupDownload)
+		r.Post("/admin/settings/backup/restore", web.BackupRestore)
 		r.Post("/admin/invoices/{id}/payment-link", web.InvoicePaymentLink)
 
 		// Toll management (E-ZPass Virginia + compatible).
