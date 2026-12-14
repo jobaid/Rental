@@ -38,6 +38,16 @@ type backupManifest struct {
 	Tables    []backupTable `json:"tables"` // parents before children
 }
 
+// longRequest lifts the server-wide 60s/120s timeouts for one request: big
+// backups take minutes to stream. Work continues even if the 60s middleware
+// deadline passes, so a restore is never cut off halfway.
+func longRequest(w http.ResponseWriter, r *http.Request) context.Context {
+	rc := http.NewResponseController(w)
+	_ = rc.SetReadDeadline(time.Time{})
+	_ = rc.SetWriteDeadline(time.Time{})
+	return context.WithoutCancel(r.Context())
+}
+
 func canBackup(s Session) bool {
 	return s.Role == "company_owner" || s.Role == "platform_owner"
 }
@@ -61,7 +71,7 @@ func (h *Handler) BackupDownload(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "forbidden", http.StatusForbidden)
 		return
 	}
-	ctx := r.Context()
+	ctx := longRequest(w, r)
 	// One snapshot so every table is from the same moment.
 	tx, err := h.Pool.BeginTx(ctx, pgx.TxOptions{IsoLevel: pgx.RepeatableRead, AccessMode: pgx.ReadOnly})
 	if err != nil {
@@ -154,6 +164,7 @@ func (h *Handler) BackupRestore(w http.ResponseWriter, r *http.Request) {
 	fail := func(msg string) {
 		http.Redirect(w, r, "/admin/settings/backup?err="+url.QueryEscape(msg), http.StatusSeeOther)
 	}
+	ctx := longRequest(w, r)
 	r.Body = http.MaxBytesReader(w, r.Body, 4<<30)
 	if err := r.ParseMultipartForm(32 << 20); err != nil { // bigger uploads spill to temp files
 		fail("Upload failed: " + err.Error())
@@ -176,7 +187,6 @@ func (h *Handler) BackupRestore(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	ctx := r.Context()
 	m, files, err := readBackup(zr)
 	if err != nil {
 		fail(err.Error())
